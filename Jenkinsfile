@@ -74,12 +74,15 @@ pipeline {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS'),
                                     file(credentialsId: 'ssl-private-key',variable: 'SSL_PRIVATE_KEY'),
-                                    file(credentialsId: 'ssl-full-chain',variable: 'SSL_FULL_CHAIN')
+                                    file(credentialsId: 'ssl-full-chain',variable: 'SSL_FULL_CHAIN'),
+                                    file(credentialsId: 'env',variable: 'ENV'),
+                                    file(credentialsId: 'ssl-key-p12',variable: 'SSL_KEY_FILE')
                                     ]) {
                         sh '''
                         echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin docker.io
                         cd ./frontend
                         mkdir -p ./ssl
+                        cp $ENV ./.env
                         cp $SSL_PRIVATE_KEY ./ssl/privkey.pem
                         cp $SSL_FULL_CHAIN ./ssl/fullchain.pem
                         chmod 600 ./ssl/*.pem
@@ -101,7 +104,7 @@ pipeline {
             }
             steps {
                 script {
-                    sh 'docker compose -f /var/scripts/frontend.yml up -d'
+                    sh 'docker compose -f /var/scripts/frontend-new.yml up -d'
                 }
             }
             post {

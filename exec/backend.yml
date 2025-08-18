@@ -1,0 +1,56 @@
+services:
+  mysql:
+    image: mysql
+    container_name: mysql
+    restart: unless-stopped  # 컨테이너 자동 재시작
+    environment:
+      MYSQL_ROOT_PASSWORD: s13p11a508
+      MYSQL_DATABASE: munoo
+      MYSQL_USER: ssafy  # 백엔드용 사용자
+      MYSQL_PASSWORD: ssafy  # 사용자 비밀번호
+    ports:
+      - "3306:3306"  # 호스트 포트:컨테이너 포트
+    volumes:
+      - mysql_data:/var/lib/mysql  # 데이터 지속성을 위한 볼륨
+    networks:
+      - munoo-network  # 공유 네트워크
+  
+  elasticsearch:
+    image: elasticsearch:9.0.4
+    container_name: elastic
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    networks:
+      - munoo-network
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+  backend:
+    image: 941kjw/munoo:latest  # 백엔드 이미지 (Docker Hub 또는 로컬 빌드)
+    container_name: spring
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - elasticsearch
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "8443:8443"  # 백엔드 포트 노출 (애플리케이션 포트에 맞게 변경)
+    volumes:
+      - backend_data:/munoo/data
+      - /home/ubuntu/backend/images:/munoo/images
+    networks:
+      - munoo-network
+
+networks:
+  munoo-network:
+    name: "munoo-network"
+
+volumes:
+  es_data: {}
+  mysql_data: {}
+  backend_data: {}

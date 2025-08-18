@@ -1,0 +1,30 @@
+services:
+  frontend:
+    image: 941kjw/munoofe:latest  # pull할 이미지
+    container_name: frontend
+    restart: always
+    ports:
+      - '3000:3000'
+    networks:
+      - 'munoo-network'
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    container_name: nginx
+    ports:
+      - '80:80'
+      - '443:443'
+    depends_on:
+      - frontend
+    volumes:
+      - /home/ubuntu/scripts/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - /etc/letsencrypt/live/i13a508.p.ssafy.io/fullchain.pem:/etc/nginx/ssl/fullchain.pem
+      - /etc/letsencrypt/live/i13a508.p.ssafy.io/privkey.pem:/etc/nginx/ssl/privkey.pem
+      - /home/ubuntu/scripts/nginx/renew_certificates.sh:/usr/local/bin/renew_certificates.sh
+    networks:
+      - 'munoo-network'
+
+networks:
+  munoo-network:
+    external: true

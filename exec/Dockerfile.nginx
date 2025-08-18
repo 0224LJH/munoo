@@ -1,0 +1,14 @@
+# Stage 2: NGINX 프로덕션 이미지
+FROM nginx:alpine AS nginx
+
+RUN apk add certbot certbot-nginx bash
+
+COPY /nginx/renew_certificates.sh /usr/local/bin/renew_certificates.sh
+RUN chmod +x /usr/local/bin/renew_certificates.sh
+RUN mkdir -p var/www/letsencrypt/.well-known/acme-challenge
+
+# 포트 노출
+EXPOSE 80 443
+
+# NGINX 실행
+CMD ["sh","-c","nginx -g 'daemon off;'& /usr/local/bin/renew_certificates.sh"]

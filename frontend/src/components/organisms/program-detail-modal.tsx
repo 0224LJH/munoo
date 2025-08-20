@@ -279,9 +279,7 @@ export default function ProgramDetailModal() {
                         {isLoading && (
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                         )}
-                        <span>
-                          {isLoading ? "처리 중..." : "프로그램 구독 취소"}
-                        </span>
+                        <span>{isLoading ? "처리 중..." : "구독 취소"}</span>
                       </div>
                     </BoxedButton>
                   </>
@@ -298,9 +296,7 @@ export default function ProgramDetailModal() {
                       {isLoading && (
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                       )}
-                      <span>
-                        {isLoading ? "처리 중..." : "프로그램 구독하기"}
-                      </span>
+                      <span>{isLoading ? "처리 중..." : "구독"}</span>
                     </div>
                   </BoxedButton>
                 )}

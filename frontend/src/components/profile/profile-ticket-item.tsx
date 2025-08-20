@@ -1,14 +1,15 @@
 "use client";
 
 import ProfileTicket from "../atoms/profile-ticket";
-import IconButtonGroup from "./icon-button-group";
 import FollowModal from "./follow-modal";
 import FolloweeModal from "./followee-modal";
-import { getUser } from "@/api/users";
+import { getUser, checkFollow, followUser, unfollowUser } from "@/api/users";
 import { useEffect, useState, memo, useMemo } from "react";
 import { UserInfo } from "@/types";
 import { getApiUrl } from "@/utils/config";
 import { devError, devLog } from "@/utils/logger";
+import { usePatchUserStore } from "@/stores/modalStore";
+import { useUserStore } from "@/stores/userStore";
 
 interface profileTicketItemProps {
   userId?: string;
@@ -18,12 +19,59 @@ function ProfileTicketItem({ userId }: profileTicketItemProps) {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
   
   const apiUrl = useMemo(() => getApiUrl(""), []);
+  const { open: openPatchUser } = usePatchUserStore();
+  const { user: currentUser, hasHydrated } = useUserStore();
+  const isOwnProfile = currentUser?.userId === userId;
 
   const refreshUserData = useMemo(() => () => {
     setRefreshTrigger((prev) => prev + 1);
   }, []);
+
+  // 팔로잉 여부 확인
+  useEffect(() => {
+    const fetchFollow = async () => {
+      if (!hasHydrated || !userId || isOwnProfile) return;
+      const res = await checkFollow(userId as string);
+      setIsFollowing(res?.data as boolean);
+    };
+    fetchFollow();
+  }, [userId, hasHydrated, isOwnProfile]);
+
+  // 핸들러들
+  const handleSettingsClick = () => {
+    if (!userId || !user) return;
+    openPatchUser({
+      username: user.userName,
+      handle: user.handle,
+      introduction: user.introduction,
+      profileImageUrl: user.profileImageUrl,
+    });
+  };
+
+  const handleFollow = async () => {
+    if (!userId) return;
+    try {
+      await followUser(userId as string);
+      setIsFollowing(true);
+      refreshUserData();
+    } catch (error) {
+      devError("팔로우 실패:", error);
+    }
+  };
+
+  const handleUnfollow = async () => {
+    if (!userId) return;
+    try {
+      await unfollowUser(userId as string);
+      setIsFollowing(false);
+      refreshUserData();
+    } catch (error) {
+      devError("언팔로우 실패:", error);
+    }
+  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -62,42 +110,29 @@ function ProfileTicketItem({ userId }: profileTicketItemProps) {
   }
 
   return (
-    <div className="flex flex-col">
-      {/* 데스크톱 버전 */}
-      <div className="hidden lg:flex justify-end mr-8 z-50">
-        <IconButtonGroup
-          userId={userId as string}
-          user={user as UserInfo}
-          onProfileUpdate={refreshUserData}
-        />
-      </div>
+    <div className="w-full h-full flex flex-col justify-center">
       {user && (
-        <>
-          {/* 모바일 버전 */}
-          <div className="lg:hidden flex justify-center ">
-            <IconButtonGroup
-              userId={userId as string}
-              user={user as UserInfo}
-              onProfileUpdate={refreshUserData}
-            />
-          </div>
-          <div className="flex justify-center">
-            <ProfileTicket
-              userId={userId || ""}
-              backgroundColor="#f0f0f0"
-              textColor="#333333"
-              profileImageUrl={user?.profileImageUrl}
-              handle={user?.handle}
-              userName={user?.userName}
-              followerCount={user?.followingCount}
-              followingCount={user?.followerCount}
-              introduction={user?.introduction}
-              className=""
-            />
-          </div>
-        </>
+        <div className="flex justify-center items-center w-full h-full">
+          <ProfileTicket
+            userId={userId || ""}
+            textColor="#333333"
+            profileImageUrl={user?.profileImageUrl}
+            handle={user?.handle}
+            userName={user?.userName}
+            followerCount={user?.followingCount}
+            followingCount={user?.followerCount}
+            introduction={user?.introduction}
+            className="w-full h-full"
+            isOwnProfile={isOwnProfile}
+            onSettingsClick={handleSettingsClick}
+            onFollowClick={handleFollow}
+            onUnfollowClick={handleUnfollow}
+            isFollowing={isFollowing}
+            showButtons={hasHydrated}
+          />
+        </div>
       )}
-      
+
       {/* 모달들 - 최상위 레벨에서 렌더링 */}
       <FollowModal />
       <FolloweeModal />

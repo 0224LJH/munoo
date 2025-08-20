@@ -6,15 +6,14 @@ import { getUser } from "@/api/users";
 import { UserInfo } from "@/types";
 import { useEffect, useState } from "react";
 import { showErrorGlobal } from "@/utils/toast";
-import ProfileTicketDecoSection from "@/components/profile/profile-ticket-deco-section";
+import ProfileTicketLayer from "@/components/profile/profile-ticket-layer";
 import MobileNotAllowedOverlay from "@/components/organisms/mobile-not-allowed-overlay";
+import ProfileTicketDecoSection from "@/components/profile/profile-ticket-deco-section";
 
 export default function UserTicketPage() {
   const userId = getUserId();
   const [user, setUser] = useState<UserInfo | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [backgroundColor, setBackgroundColor] = useState("#f0f0f0");
-  const [textColor, setTextColor] = useState("#333333");
 
   useEffect(() => {
     fetchUser();
@@ -47,9 +46,12 @@ export default function UserTicketPage() {
   if (isMobile) {
     return (
       <MobileNotAllowedOverlay>
-        <div className="flex items-center justify-center gap-8 p-6 h-screen w-full">
+        <div className="flex items-center gap-8 p-6 h-screen w-full">
+          <div className="flex-shrink-0">
+            <ProfileTicketLayer />
+          </div>
           <div className="flex-shrink-0 flex items-start justify-center">
-            <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 flex items-center justify-center">
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 h-[600px] flex items-center justify-center">
               <ProfileTicket
                 className="cursor-default"
                 userId={userId as string}
@@ -57,18 +59,11 @@ export default function UserTicketPage() {
                 profileImageUrl={user?.profileImageUrl}
                 introduction={user?.introduction}
                 isEdit={true}
-                backgroundColor={backgroundColor}
-                textColor={textColor}
               />
             </div>
           </div>
           <div className="flex-1">
-            <ProfileTicketDecoSection 
-              backgroundColor={backgroundColor}
-              textColor={textColor}
-              onBackgroundColorChange={setBackgroundColor}
-              onTextColorChange={setTextColor}
-            />
+            <ProfileTicketDecoSection />
           </div>
         </div>
       </MobileNotAllowedOverlay>
@@ -77,7 +72,12 @@ export default function UserTicketPage() {
 
   // PC 화면 (기존 레이아웃)
   return (
-    <div className="flex items-center justify-center gap-8 p-6 h-screen w-full">
+    <div className="flex items-center gap-8 p-6 h-screen w-full">
+      {/* 왼쪽: 레이어 패널 */}
+      <div className="flex-shrink-0">
+        <ProfileTicketLayer />
+      </div>
+
       {/* 가운데: 프로필 티켓 */}
       <div className="flex-shrink-0 flex items-start justify-center">
         <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 h-[600px] flex items-center justify-center">
@@ -88,20 +88,13 @@ export default function UserTicketPage() {
             profileImageUrl={user?.profileImageUrl}
             introduction={user?.introduction}
             isEdit={true}
-            backgroundColor={backgroundColor}
-            textColor={textColor}
           />
         </div>
       </div>
 
       {/* 오른쪽: 꾸미기 패널 */}
       <div className="flex-1">
-        <ProfileTicketDecoSection 
-          backgroundColor={backgroundColor}
-          textColor={textColor}
-          onBackgroundColorChange={setBackgroundColor}
-          onTextColorChange={setTextColor}
-        />
+        <ProfileTicketDecoSection />
       </div>
     </div>
   );

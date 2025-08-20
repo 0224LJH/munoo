@@ -24,7 +24,6 @@ const Wrapper = styled.div`
   flex-direction: row;
   width: calc(100vw - 200px);
   height: 100%;
-  overflow-y: hidden;
 
   /* 모바일 반응형 */
   @media (max-width: 768px) {
@@ -127,7 +126,6 @@ export default function FeedContent({
   }, []);
   const [activeMomentType, setActiveMomentType] = useState("ALL");
   const [isLoading, setIsLoading] = useState(false);
-  const [lastScrollPosition, setLastScrollPosition] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMorePages, setHasMorePages] = useState(true);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -145,6 +143,7 @@ export default function FeedContent({
   const {
     loadingStates,
     errorStates,
+    fetchAllMoments,
     fetchMoments,
     momentsByProgram,
     lastPageStates,
@@ -287,7 +286,6 @@ export default function FeedContent({
     // 검색 모드가 아닐 때만 스크롤 위치 초기화
     if (!isSearchMode && containerRef.current) {
       containerRef.current.scrollTop = 0;
-      setLastScrollPosition(0);
     }
 
     // 진행 중인 타임아웃 정리
@@ -364,9 +362,6 @@ export default function FeedContent({
 
     const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
 
-    // 현재 스크롤 위치 저장
-    setLastScrollPosition(scrollTop);
-
     // 스크롤이 하단에 가까워지면 추가 로드 (100px 여유)
     if (scrollTop + clientHeight >= scrollHeight - 100) {
       // 이전 타임아웃이 있다면 클리어
@@ -415,18 +410,18 @@ export default function FeedContent({
   ]);
 
   // 스크롤 위치 보존을 위한 useEffect
-  useEffect(() => {
-    if (containerRef.current && lastScrollPosition > 0 && !isLoading) {
-      // 약간의 지연을 두어 DOM 업데이트 후 스크롤 위치 복원
-      const timer = setTimeout(() => {
-        if (containerRef.current) {
-          containerRef.current.scrollTop = lastScrollPosition;
-        }
-      }, 100);
+  // useEffect(() => {
+  //   if (containerRef.current && lastScrollPosition > 0 && !isLoading) {
+  //     // 약간의 지연을 두어 DOM 업데이트 후 스크롤 위치 복원
+  //     const timer = setTimeout(() => {
+  //       if (containerRef.current) {
+  //         containerRef.current.scrollTop = lastScrollPosition;
+  //       }
+  //     }, 100);
 
-      return () => clearTimeout(timer);
-    }
-  }, [moments, lastScrollPosition, isLoading]);
+  //     return () => clearTimeout(timer);
+  //   }
+  // }, [moments, lastScrollPosition, isLoading]);
 
   // lastPageStates 변경 시 hasMorePages 업데이트
   useEffect(() => {
@@ -471,7 +466,6 @@ export default function FeedContent({
                 className=""
               />
             </div>
-
             {/* NewMomentButton - 비활성화된 프로그램에서는 숨김 */}
             {!isInactiveProgram && (
               <BoxedButton
@@ -486,8 +480,21 @@ export default function FeedContent({
             )}
           </FeedNav>
         )}
-
-        <ContentArea ref={containerRef} className="bg-gray-50">
+        <>
+          {isMobile && (
+            <SearchBar
+              value={query}
+              onChange={handleQueryChange}
+              onSearch={handleSearch}
+              placeholder="검색어를 입력하세요"
+              className="mb-2 max-w-[75vw]"
+            />
+          )}
+        </>
+        <ContentArea
+          ref={containerRef}
+          className={`bg-gray-50 ${isMobile ? "overflow-y-auto" : ""}`}
+        >
           {/* 프로그램이 선택되지 않은 경우 */}
           {programId === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center p-8">
@@ -613,52 +620,65 @@ export default function FeedContent({
                   </div>
                 )}
 
-                {isSearching ? (
-                  <LoadMoreTrigger>
-                    <Loading />
-                  </LoadMoreTrigger>
-                ) : isLoadingMoments && !isSearchMode ? (
-                  <LoadMoreTrigger>
-                    <Loading />
-                  </LoadMoreTrigger>
-                ) : errorMessage && !isSearchMode ? (
-                  <LoadMoreTrigger>오류: {errorMessage}</LoadMoreTrigger>
-                ) : (
-                  <>
-                    <MomentList
-                      programId={programId}
-                      moments={displayedMoments}
-                    />
+                {/* 리스트는 항상 유지 */}
+                <MomentList programId={programId} moments={displayedMoments} />
 
-                    {isLoading && !isSearchMode && (
+                {/* 아래에 상태 메시지들 */}
+                {isSearchMode ? (
+                  <>
+                    {isSearching && (
                       <LoadMoreTrigger>
                         <Loading />
                       </LoadMoreTrigger>
                     )}
-
+                    {errorMessage && (
+                      <LoadMoreTrigger>오류: {errorMessage}</LoadMoreTrigger>
+                    )}
                     {!hasMorePages &&
-                      filteredMoments.length > 0 &&
+                      displayedMoments.length > 0 &&
                       !isLoading && (
                         <LoadMoreTrigger>
-                          {isSearchMode
-                            ? "검색 결과를 모두 불러왔습니다"
-                            : "모든 모먼트를 불러왔습니다"}
+                          검색 결과를 모두 불러왔습니다
                         </LoadMoreTrigger>
                       )}
-
-                    {filteredMoments.length === 0 && (
+                    {displayedMoments.length === 0 && (
                       <LoadMoreTrigger>
-                        {isSearchMode
-                          ? `"${searchTerm}"에 대한 검색 결과가 없습니다`
-                          : "모먼트가 없습니다"}
+                        `&ldquo;`{searchTerm}`&ldquo;`에 대한 검색 결과가
+                        없습니다
                       </LoadMoreTrigger>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {isLoadingMoments && (
+                      <LoadMoreTrigger>
+                        <Loading />
+                      </LoadMoreTrigger>
+                    )}
+                    {errorMessage && (
+                      <LoadMoreTrigger>오류: {errorMessage}</LoadMoreTrigger>
+                    )}
+                    {isLoading && (
+                      <LoadMoreTrigger>
+                        <Loading />
+                      </LoadMoreTrigger>
+                    )}
+                    {!hasMorePages &&
+                      displayedMoments.length > 0 &&
+                      !isLoading && (
+                        <LoadMoreTrigger>
+                          모든 모먼트를 불러왔습니다
+                        </LoadMoreTrigger>
+                      )}
+                    {displayedMoments.length === 0 && (
+                      <LoadMoreTrigger>모먼트가 없습니다</LoadMoreTrigger>
                     )}
                   </>
                 )}
               </>
             )}
         </ContentArea>
-        {hasAnySubscriptions && (
+        {hasAnySubscriptions && !isMobile && (
           <SearchBar
             value={query}
             onChange={handleQueryChange}

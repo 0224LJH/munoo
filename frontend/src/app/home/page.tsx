@@ -144,7 +144,7 @@ export default function Home() {
 
       {/* HOT */}
       <div className="text-center">
-        <SectionTitle>POPULAR</SectionTitle>
+        <h1 className='font-bold text-4xl'>POPULAR</h1>
       </div>
       <AutoScrollSection>
         {({ scrollRef }) => (
@@ -163,7 +163,7 @@ export default function Home() {
 
       {/* 맞춤 추천 */}
       <div className=" text-center">
-        <SectionTitle>RECOMMENDED</SectionTitle>
+        <h1 className='font-bold text-4xl'>RECOMMENDED</h1>
 
         {!isAuthed ? (
           <div className="max-w-3xl mx-auto mt-4 rounded-lg border p-4 text-sm text-gray-700 bg-gray-50 text-center">

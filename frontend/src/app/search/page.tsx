@@ -144,7 +144,7 @@ const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
       } else {
         setFilteredMoments([]);
         devError(
-          "모멘트 검색 실패:",
+          "모먼트 검색 실패:",
           momentRes.status === "rejected" ? momentRes.reason : (momentRes as any)?.value?.error
         );
       }
@@ -203,7 +203,7 @@ const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
 
     return [
       { value: "channel", label: label("channel", "이벤트", counts.channel) },
-      { value: "feed", label: label("feed", "모멘트", counts.feed) },
+      { value: "feed", label: label("feed", "모먼트", counts.feed) },
       { value: "user", label: label("user", "이용자", counts.user) },
     ];
   }, [activeTab, counts.channel, counts.feed, counts.user, hasQuery]);
@@ -233,18 +233,18 @@ const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
         }
       }
       if (!pid) {
-        alert("프로그램 정보를 찾을 수 없습니다.");
+        alert("이벤트 정보를 찾을 수 없습니다.");
         return;
       }
       const res = await getProgramDetail(pid);
       if (res?.success && res.data) {
         openProgram(res.data as ProgramDetailResponse);
       } else {
-        alert("프로그램 상세 정보를 불러오지 못했습니다.");
+        alert("이벤트 상세 정보를 불러오지 못했습니다.");
       }
     } catch (e) {
       devError(e);
-      alert("프로그램 상세 조회 중 오류가 발생했습니다.");
+      alert("이벤트 상세 조회 중 오류가 발생했습니다.");
     }
   };
 
@@ -254,7 +254,7 @@ const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
       const res = await getMomentDetail(momentId, userId);
     } catch (e) {
       console.error(e);
-      alert("모멘트 상세 조회 중 오류가 발생했습니다.");
+      alert("모먼트 상세 조회 중 오류가 발생했습니다.");
       return;
     }
   };
@@ -340,9 +340,9 @@ const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
                 getMomentDetail(m.momentId, userId)
                   .then((res) => {
                     if (res?.success && res.data) openMoment(res.data);
-                    else alert("모멘트 상세 정보를 불러오지 못했습니다.");
+                    else alert("모먼트 상세 정보를 불러오지 못했습니다.");
                   })
-                  .catch(() => alert("모멘트 상세 조회 중 오류가 발생했습니다."));
+                  .catch(() => alert("모먼트 상세 조회 중 오류가 발생했습니다."));
               }}
             >
               <div className="font-semibold mt-1 flex items-center gap-1">

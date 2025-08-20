@@ -36,7 +36,7 @@ const IconLabelItem = ({
         "group",
         isVertical ? "flex flex-col items-center" : "inline-flex items-center",
         gapClass,
-        "px-3 py-2 rounded-md transition-colors duration-200 hover:bg-orange-200/40",
+        "px-3 py-2 rounded-md transition-colors duration-200",
         isActive ? "text-[#FF8C32]" : "",
         className,
       ].join(" ")}

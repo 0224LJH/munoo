@@ -22,7 +22,7 @@ const ChannelListWrapper = styled.div`
 
 interface ChannelListProps {
   subscribes: UserSubscription[] | ProgramSummaryDto[] | undefined;
-  direction?: "horizontal" | "vertical";
+  direction?: "horizontal" | "vertical" | "horizontal-feed";
   selectedProgramId?: number;
   onProgramSelect?: (programId: number) => void;
   className?: string;
@@ -84,9 +84,20 @@ const ChannelList: React.FC<ChannelListProps> = ({
           className={`flex ${
             direction === "horizontal"
               ? "flex-row flex-wrap gap-4 justify-center lg:justify-start"
+              : direction === "horizontal-feed"
+              ? "flex-row ml-1 justify-start"
               : "flex-col space-y-4"
           } text-sm font-medium text-gray-500`}
-          style={{ flexShrink: 0 }}
+          style={
+            direction === "horizontal-feed"
+              ? {
+                  overflowX: "auto",
+                  whiteSpace: "nowrap",
+                  width: "100%",
+                  paddingLeft: 0,
+                }
+              : undefined
+          }
         >
           {currentSubscribes.map((program) => {
             const programId = program.id;
@@ -116,7 +127,11 @@ const ChannelList: React.FC<ChannelListProps> = ({
               <li key={programId}>
                 <button
                   className={`inline-flex items-center justify-center px-4 py-2.5 rounded-lg cursor-pointer transition-colors duration-200 ${
-                    direction === "horizontal" ? "w-32" : "w-full"
+                    direction === "horizontal"
+                      ? "w-32"
+                      : direction === "horizontal-feed"
+                      ? "w-24"
+                      : "w-full"
                   } ${
                     isActive
                       ? "text-white bg-orange-400"
@@ -133,7 +148,7 @@ const ChannelList: React.FC<ChannelListProps> = ({
                       variant="channel"
                     />
                     <span className="text-xs w-full truncate">
-                      {program.name}
+                      {direction !== "horizontal-feed" && program.name}
                     </span>
                   </div>
                 </button>

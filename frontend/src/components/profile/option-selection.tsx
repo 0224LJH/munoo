@@ -45,16 +45,16 @@ export default function OptionSelection({
   };
 
   return (
-    <div className="flex space-x-4 w-full">
+    <div className="flex space-x-8 w-full px-8 py-2">
       {/* 티켓북 카드 */}
       <BoxedButton
         color={currentActive === "ticketbook" ? "orange" : "dark"}
         variant="outline"
-        size="md"
+        size="lg"
         onClick={() => handleOptionClick("ticketbook", onTicketBookClick)}
-        className="flex-1 text-center border-none"
+        className="flex-1 text-center border-none py-6 min-h-[60px] rounded-xl"
       >
-        <div className="text-lg font-bold">티켓북</div>
+        <div className="text-2xl font-bold">티켓북</div>
       </BoxedButton>
 
       {/* 알림 카드 - 본인 프로필에서만 표시 */}
@@ -62,10 +62,11 @@ export default function OptionSelection({
         <BoxedButton
           color={currentActive === "notification" ? "orange" : "dark"}
           variant="outline"
+          size="lg"
           onClick={() => handleOptionClick("notification", onNotificationClick)}
-          className="flex-1 text-center border-none"
+          className="flex-1 text-center border-none py-6 min-h-[60px] rounded-xl"
         >
-          <div className="text-lg font-bold">알림</div>
+          <div className="text-2xl font-bold">알림</div>
         </BoxedButton>
       )}
 
@@ -73,22 +74,22 @@ export default function OptionSelection({
       <BoxedButton
         color={currentActive === "participation" ? "orange" : "dark"}
         variant="outline"
-        size="md"
+        size="lg"
         onClick={() => handleOptionClick("participation", onParticipationClick)}
-        className="flex-1 text-center border-none"
+        className="flex-1 text-center border-none py-6 min-h-[60px] rounded-xl"
       >
-        <div className="text-lg font-bold">구독</div>
+        <div className="text-2xl font-bold">구독</div>
       </BoxedButton>
 
       {/* 모먼트 카드 */}
       <BoxedButton
         color={currentActive === "moment" ? "orange" : "dark"}
         variant="outline"
-        size="md"
+        size="lg"
         onClick={() => handleOptionClick("moment", onMomentClick)}
-        className="flex-1 text-center border-none"
+        className="flex-1 text-center border-none py-6 min-h-[60px] rounded-xl"
       >
-        <div className="text-lg font-bold">모먼트</div>
+        <div className="text-2xl font-bold">모먼트</div>
       </BoxedButton>
     </div>
   );

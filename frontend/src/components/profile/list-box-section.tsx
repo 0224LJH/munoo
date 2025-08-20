@@ -231,10 +231,10 @@ function ListBoxSection({ className, initialActiveOption, hideStatusSection }: L
   }, [activeOption, notificationsLoading, notifications, fetchNotifications, isLoading, userSubscriptions, userId, moments, handleParticipationClick]);
 
   return (
-    <div className={`flex flex-col h-full ${className || ""}`}>
+    <div className={` ${className || ""}`}>
       {/* 상단: StatusSection (옵션 선택 버튼들) - hideStatusSection이 true면 숨김 */}
       {!hideStatusSection && (
-        <div className="flex-shrink-0 mb-4">
+        <div className=" mb-4 ">
           <StatusSection
             onNotificationClick={handleNotificationClick}
             onParticipationClick={handleParticipationClick}
@@ -248,7 +248,7 @@ function ListBoxSection({ className, initialActiveOption, hideStatusSection }: L
       )}
 
       {/* 하단: 선택된 옵션에 따른 리스트 컨텐츠 */}
-      <div className="flex-1 min-h-0">{renderContent}</div>
+      <div className="">{renderContent}</div>
       
       {/* 프로그램 상세 모달 */}
       <ProgramDetailModal />

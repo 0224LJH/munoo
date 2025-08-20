@@ -99,6 +99,7 @@ import {
   ReadMomentResponse,
 } from "@/types";
 import { getProgramList, getProgramDetail as getProgramDetailApi } from "@/api/programs";
+import SectionTitle from "@/components/atoms/section-title";
 
 type SectionType =
   | "ticket"
@@ -304,38 +305,41 @@ export default function Profile() {
     setActiveOption("ticketbook")
   }, [userId])
 
+  // 공통 컨테이너 스타일
+  const ContentContainer = ({ children }: { children: React.ReactNode }) => (
+    <div className="h-full overflow-y-auto">{children}</div>
+  );
+
+  const CenterMessage = ({ message }: { message: string }) => (
+    <div className="flex items-center justify-center h-full text-gray-400">{message}</div>
+  );
+
   // 데스크톱 컨텐츠 렌더링 함수
   const renderDesktopContent = useMemo(() => {
     switch (activeOption) {
       case "notification":
         return (
-          <div className="h-full overflow-y-auto">
+          <ContentContainer>
             {notificationsLoading ? (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-gray-400">로딩 중</div>
-              </div>
-            ) : notifications && notifications.length > 0 ? (
+              <CenterMessage message="로딩 중" />
+            ) : notifications?.length > 0 ? (
               <NotificationList
                 notifications={notifications}
                 onNotificationUpdate={fetchNotifications}
                 direction="vertical"
               />
             ) : (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-gray-400">알림이 없습니다.</div>
-              </div>
+              <CenterMessage message="알림이 없습니다." />
             )}
-          </div>
+          </ContentContainer>
         );
 
       case "participation":
         return (
-          <div className="h-full overflow-y-auto">
+          <ContentContainer>
             {isLoading ? (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-gray-400">로딩 중</div>
-              </div>
-            ) : userSubscriptions && userSubscriptions.length > 0 ? (
+              <CenterMessage message="로딩 중" />
+            ) : userSubscriptions?.length > 0 ? (
               <ChannelList
                 subscribes={userSubscriptions}
                 direction="horizontal"
@@ -343,37 +347,31 @@ export default function Profile() {
                 enableNavigation={true}
               />
             ) : (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-gray-400">구독한 프로그램이 없습니다.</div>
-              </div>
+              <CenterMessage message="구독한 프로그램이 없습니다." />
             )}
-          </div>
+          </ContentContainer>
         );
 
       case "moment":
         return (
-          <div className="h-full overflow-y-auto">
+          <ContentContainer>
             <div className="flex flex-col space-y-3 w-full">
               <MomentList moments={moments} />
             </div>
-          </div>
+          </ContentContainer>
         );
 
       case "ticketbook":
         return (
-          <div className="h-full overflow-y-auto">
+          <ContentContainer>
             <TicketBookSection
               onParticipationClick={() => setActiveOption("participation")}
             />
-          </div>
+          </ContentContainer>
         );
 
       default:
-        return (
-          <div className="h-full flex items-center justify-center text-gray-400">
-            선택된 옵션이 없습니다.
-          </div>
-        );
+        return <CenterMessage message="선택된 옵션이 없습니다." />;
     }
   }, [
     activeOption,
@@ -417,8 +415,10 @@ export default function Profile() {
     switch (currentSection) {
       case "ticket":
         return (
-          <div className="flex items-center justify-center h-full ">
-            <ProfileTicketItem userId={userId as string} />
+          <div className="flex items-center justify-center h-full overflow-hidden">
+            <div className="w-full h-full max-w-[90vw] max-h-[90vh] p-4">
+              <ProfileTicketItem userId={userId as string} />
+            </div>
           </div>
         );
       case "ticketbook":
@@ -494,53 +494,32 @@ export default function Profile() {
 
         {/* 메인 컨텐츠 영역 */}
         <div className="flex-1 overflow-hidden relative">
-          {/* 왼쪽 화살표 버튼 */}
+          {/* 네비게이션 화살표 버튼들 */}
           <button
             onClick={handlePrevSection}
             disabled={sections.indexOf(currentSection) === 0}
-            className={`fixed left-2 top-1/2 transform -translate-y-1/2 z-50 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center transition-all ${
+            className={`fixed left-2 top-1/2 -translate-y-1/2 z-50 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center transition-all ${
               sections.indexOf(currentSection) === 0
                 ? "opacity-30 cursor-not-allowed"
                 : "opacity-80 hover:opacity-100 active:scale-95"
             }`}
           >
-            <svg
-              className="w-5 h-5 text-gray-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
+            <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 
-          {/* 오른쪽 화살표 버튼 */}
           <button
             onClick={handleNextSection}
             disabled={sections.indexOf(currentSection) === sections.length - 1}
-            className={`fixed right-2 top-1/2 transform -translate-y-1/2 z-50 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center transition-all ${
+            className={`fixed right-2 top-1/2 -translate-y-1/2 z-50 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center transition-all ${
               sections.indexOf(currentSection) === sections.length - 1
                 ? "opacity-30 cursor-not-allowed"
                 : "opacity-80 hover:opacity-100 active:scale-95"
             }`}
           >
-            <svg
-              className="w-5 h-5 text-gray-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
+            <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </button>
 
@@ -549,20 +528,18 @@ export default function Profile() {
         </div>
 
         {/* 하단 네비게이션 */}
-        <div className="flex-shrink-0 bg-white ">
+        <div className="flex-shrink-0 bg-white">
           {/* 섹션 인디케이터 */}
-          <div className="flex justify-center py-2">
-            <div className="flex space-x-2">
-              {sections.map((section) => (
-                <button
-                  key={section}
-                  onClick={() => setCurrentSection(section)}
-                  className={`w-2 h-2 rounded-full transition-colors ${
-                    section === currentSection ? "bg-orange-500" : "bg-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
+          <div className="flex justify-center space-x-2 py-2">
+            {sections.map((section) => (
+              <button
+                key={section}
+                onClick={() => setCurrentSection(section)}
+                className={`w-2 h-2 rounded-full transition-colors ${
+                  section === currentSection ? "bg-orange-500" : "bg-gray-300"
+                }`}
+              />
+            ))}
           </div>
 
           {/* 현재 섹션 정보 */}
@@ -596,29 +573,33 @@ export default function Profile() {
       {/* 데스크톱: 3영역 레이아웃 */}
       <div className="hidden lg:flex h-full w-full">
         {/* 왼쪽 영역 - ProfileTicket */}
-        <div className="min-w-[280px] w-[280px] xl:w-[320px] 2xl:w-[360px] h-full flex items-center justify-center p-4">
-          <ProfileTicketItem key={profileRefreshKey} userId={userId} />
+        <div className="flex-[1] h-full p-4 overflow-hidden">
+          <div className="w-full h-full bg-white rounded-lg border border-gray-200 shadow-sm">
+            <ProfileTicketItem key={profileRefreshKey} userId={userId} />
+          </div>
         </div>
 
         {/* 오른쪽 영역 - 탭 박스와 탭 내용 */}
-        <div className="flex-1 h-full flex flex-col p-4 pl-0">
-          {/* 탭 박스 - 상단 고정 */}
-          <div className="flex-shrink-0 h-16 flex items-center px-4 bg-white rounded-t-lg">
-            <StatusSection
-              onNotificationClick={() => setActiveOption("notification")}
-              onParticipationClick={() => setActiveOption("participation")}
-              onMomentClick={() => setActiveOption("moment")}
-              onTicketBookClick={() => setActiveOption("ticketbook")}
-              activeOption={activeOption}
-              onActiveChange={setActiveOption}
-              isOwnProfile={isOwnProfile}
-            />
-          </div>
+        <div className="flex-[2] h-full p-4 pl-2">
+          <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200 shadow-sm">
+            {/* 탭 박스 - 상단 고정 */}
+            <div className="flex-shrink-0 h-28 flex items-center justify-center border-b border-gray-200 rounded-t-lg">
+              <StatusSection
+                onNotificationClick={() => setActiveOption("notification")}
+                onParticipationClick={() => setActiveOption("participation")}
+                onMomentClick={() => setActiveOption("moment")}
+                onTicketBookClick={() => setActiveOption("ticketbook")}
+                activeOption={activeOption}
+                onActiveChange={setActiveOption}
+                isOwnProfile={isOwnProfile}
+              />
+            </div>
 
-          {/* 탭 내용 - 나머지 공간 차지하며 내부 스크롤 */}
-          <div className="flex-1 overflow-hidden bg-white rounded-b-lg  ">
-            <div className="h-full p-4">
-              <div className="w-full h-full">{renderDesktopContent}</div>
+            {/* 탭 내용 - 나머지 공간 차지하며 내부 스크롤 */}
+            <div className="flex-1 overflow-hidden rounded-b-lg">
+              <div className="h-full p-6">
+                {renderDesktopContent}
+              </div>
             </div>
           </div>
         </div>

@@ -152,38 +152,7 @@ const NavBar = () => {
 
         <nav className="py-1">
           <ul className="divide-y divide-gray-200">
-            <li>
-              <Link
-                href="/feed"
-                onClick={() => setOpen(false)}
-                className="block px-4 py-3"
-              >
-                <IconLabelItem
-                  label="피드"
-                  icon={
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      strokeWidth={2}
-                      stroke="currentColor"
-                      fill="none"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M16.5 3.75a5.25 5.25 0 0 1 3.75 9l-7.5 7.5-7.5-7.5a5.25 5.25 0 1 1 7.5-7.5z"
-                      />
-                    </svg>
-                  }
-                  direction="horizontal"
-                  iconSize={28}
-                  gap="lg"
-                  className="text-[15px]"
-                />
-              </Link>
-            </li>
-
-            <li>
+            <li className="hover:bg-orange-200/40">
               <Link
                 href="/home"
                 onClick={() => setOpen(false)}
@@ -214,7 +183,69 @@ const NavBar = () => {
               </Link>
             </li>
 
-            <li>
+            <li className="hover:bg-orange-200/40">
+              <Link
+                href="/search"
+                onClick={() => setOpen(false)}
+                className="block px-4 py-3"
+              >
+                <IconLabelItem
+                  label="검색"
+                  icon={
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={2}
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 5.3-12.8 7.5 7.5 0 0 1-5.3 12.8z"
+                      />
+                    </svg>
+                  }
+                  direction="horizontal"
+                  iconSize={28}
+                  gap="lg"
+                  className="text-[15px]"
+                />
+              </Link>
+            </li>
+
+            <li className="hover:bg-orange-200/40">
+              <Link
+                href="/feed"
+                onClick={() => setOpen(false)}
+                className="block px-4 py-3"
+              >
+                <IconLabelItem
+                  label="피드"
+                  icon={
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      strokeWidth={2}
+                      stroke="currentColor"
+                      fill="none"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16.5 3.75a5.25 5.25 0 0 1 3.75 9l-7.5 7.5-7.5-7.5a5.25 5.25 0 1 1 7.5-7.5z"
+                      />
+                    </svg>
+                  }
+                  direction="horizontal"
+                  iconSize={28}
+                  gap="lg"
+                  className="text-[15px]"
+                />
+              </Link>
+            </li>
+
+            <li className="hover:bg-orange-200/40">
               {userId ? (
                 <Link
                   href={`/profile?userId=${userId}`}
@@ -270,37 +301,6 @@ const NavBar = () => {
                   />
                 </div>
               )}
-            </li>
-
-            <li>
-              <Link
-                href="/search"
-                onClick={() => setOpen(false)}
-                className="block px-4 py-3"
-              >
-                <IconLabelItem
-                  label="검색"
-                  icon={
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={2}
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 5.3-12.8 7.5 7.5 0 0 1-5.3 12.8z"
-                      />
-                    </svg>
-                  }
-                  direction="horizontal"
-                  iconSize={28}
-                  gap="lg"
-                  className="text-[15px]"
-                />
-              </Link>
             </li>
           </ul>
         </nav>

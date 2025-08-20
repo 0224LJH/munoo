@@ -1,12 +1,38 @@
 import React from "react";
 import { SummaryUserInfo, UserInfo } from "@/types";
 import { useFollowerStore, useFolloweeStore } from "@/stores/modalStore";
+import { SettingIcon, TicketIcon } from "../icons/icons";
+import { useRouter } from "next/navigation";
+import { useProfileTicketStore } from "@/stores/profileTicketStore";
 
 interface StampItem {
   id: string;
+  x: number;
+  y: number;
   width: number;
   height: number;
+  src: string;
   rotation?: number;
+}
+
+interface StickerItem {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  src: string;
+  rotation?: number;
+}
+
+interface TextItem {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  fontSize?: number;
+  fontWeight?: string;
+  color?: string;
 }
 
 interface ProfileTicketProps extends UserInfo {
@@ -14,24 +40,50 @@ interface ProfileTicketProps extends UserInfo {
   textColor?: string;
   className?: string;
   isEdit?: boolean;
-  // 사용자 정보 props
-  stamp?: StampItem;
+  // 아이콘 버튼 관련 props
+  isOwnProfile?: boolean;
+  onSettingsClick?: () => void;
+  onFollowClick?: () => void;
+  onUnfollowClick?: () => void;
+  isFollowing?: boolean;
+  showButtons?: boolean;
+  // 티켓 꾸미기 관련 props
+  stickers?: StickerItem[];
+  texts?: TextItem[];
+  stamps?: StampItem[];
 }
 
 const ProfileTicket: React.FC<ProfileTicketProps> = ({
-  backgroundColor = "#f0f0f0",
-  textColor = "#333333",
+  backgroundColor: propBackgroundColor = "#f0f0f0",
+  textColor: propTextColor = "#333333",
   className = "",
   profileImageUrl,
   handle,
   followerCount = 0,
   followingCount = 0,
   introduction,
-  stamp,
+  stickers = [],
+  texts = [],
+  stamps = [],
   isEdit = false,
+  isOwnProfile = false,
+  onSettingsClick,
+  onFollowClick,
+  onUnfollowClick,
+  isFollowing = false,
+  showButtons = true,
 }) => {
   const { open: openFollower } = useFollowerStore();
   const { open: openFollowee } = useFolloweeStore();
+  const router = useRouter();
+  
+  // 스토어에서 색상 가져오기 (props보다 우선)
+  const { backgroundColor: storeBackgroundColor, textColor: storeTextColor } = useProfileTicketStore();
+  
+  // 실제 사용할 색상 결정 (스토어 색상이 기본값과 다르면 스토어 색상 사용)
+  const actualBackgroundColor = storeBackgroundColor !== "#f0f0f0" ? storeBackgroundColor : propBackgroundColor;
+  const actualTextColor = storeTextColor !== "#333333" ? storeTextColor : propTextColor;
+
   // 팔로잉 모달 열기
   const handleFollowModal = () => {
     openFollower(null as unknown as SummaryUserInfo);
@@ -42,29 +94,111 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
     openFollowee(null as unknown as SummaryUserInfo);
   };
 
+  // 티켓 클릭 시 티켓 꾸미기 페이지로 이동
+  const handleTicketClick = () => {
+    if (isOwnProfile) {
+      router.push(`/profile/user/ticket`);
+    }
+  };
+
   return (
-    <div className="flex justify-center">
+    <div className="w-full h-full flex justify-center items-center max-w-[50%] ">
       <svg
-        viewBox="0 0 200 400"
+        viewBox="0 -40 200 440"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="xMidYMid meet"
         className={`
-          max-w-full max-h-full w-auto h-auto
-          min-h-[300px] min-w-[150px]
-          lg:h-[400px] xl:h-[450px] 2xl:h-[500px]
           ${className}
         `}
         style={{
-          aspectRatio: "1 / 2",
+          aspectRatio: "1 / 2.2",
+          width: "100%",
+          height: "100%",
         }}
       >
+        {/* 아이콘 버튼 영역 */}
+        {showButtons && (
+          <g id="icon-buttons">
+            {/* 설정 버튼 - 본인 프로필에서만 */}
+            {isOwnProfile && !isEdit && (
+              <>
+                <g>
+                  <circle
+                    cx="180"
+                    cy="-20"
+                    r="12"
+                    fill="white"
+                    className="cursor-pointer"
+                  />
+                  <foreignObject
+                    x="144"
+                    y="-31"
+                    width="20"
+                    height="20"
+                    className="cursor-pointer"
+                    onClick={handleTicketClick}
+                  >
+                    <TicketIcon />
+                  </foreignObject>
+                </g>
+                <g>
+                  <circle
+                    cx="180"
+                    cy="-20"
+                    r="12"
+                    fill="white"
+                    className="cursor-pointer"
+                  />
+                  <foreignObject
+                    x="174"
+                    y="-31"
+                    width="20"
+                    height="20"
+                    className="cursor-pointer"
+                    onClick={onSettingsClick}
+                  >
+                    <SettingIcon />
+                  </foreignObject>
+                </g>
+              </>
+            )}
+
+            {/* 팔로우/언팔로우 버튼 - 다른 사용자 프로필에서만 */}
+            {!isOwnProfile && !isEdit && (
+              <g>
+                <rect
+                  x="140"
+                  y="-35"
+                  width="50"
+                  height="20"
+                  rx="10"
+                  fill={isFollowing ? "#ff8c32" : "white"}
+                  stroke={isFollowing ? "#ff8c32" : "#333333"}
+                  className="cursor-pointer hover:opacity-80"
+                  onClick={isFollowing ? onUnfollowClick : onFollowClick}
+                />
+                <text
+                  x="165"
+                  y="-22"
+                  textAnchor="middle"
+                  fill={isFollowing ? "white" : "#333333"}
+                  fontSize="8"
+                  className="cursor-pointer select-none"
+                  onClick={isFollowing ? onUnfollowClick : onFollowClick}
+                >
+                  {isFollowing ? "팔로잉" : "팔로우"}
+                </text>
+              </g>
+            )}
+          </g>
+        )}
         {/* 위쪽 영역 */}
         <rect
           x="0"
           y="0"
           width="200"
           height="150"
-          fill={backgroundColor}
+          fill={actualBackgroundColor}
           id="top"
         />
         이미지
@@ -93,7 +227,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
                 x="100"
                 y="85"
                 textAnchor="middle"
-                fill={textColor}
+                fill={actualTextColor}
                 fontSize="12"
                 fontWeight="600"
                 className="select-none"
@@ -108,7 +242,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
                 x="70"
                 y="105"
                 textAnchor="middle"
-                fill={textColor}
+                fill={actualTextColor}
                 fontSize="10"
                 className={`select-none ${
                   !isEdit ? "cursor-pointer" : "cursor-default"
@@ -121,7 +255,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
                 x="130"
                 y="105"
                 textAnchor="middle"
-                fill={textColor}
+                fill={actualTextColor}
                 fontSize="10"
                 className={`select-none ${
                   !isEdit ? "cursor-pointer" : "cursor-default"
@@ -138,7 +272,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
                 x="100"
                 y="125"
                 textAnchor="middle"
-                fill={textColor}
+                fill={actualTextColor}
                 fontSize="9"
                 className="select-none"
               >
@@ -153,7 +287,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
           y="150"
           width="200"
           height="250"
-          fill={backgroundColor}
+          fill={actualBackgroundColor}
           id="bottom"
         />
         {/* 전체 외곽선 */}
@@ -163,23 +297,23 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
           width="200"
           height="400"
           fill="none"
-          stroke="#232323"
-          strokeWidth="2"
+          stroke="#333333"
+          strokeWidth="1"
           rx="10"
           ry="10"
         />
         {/* 위/아래 반원 (모서리 장식) */}
-        <circle cx="0" cy="0" r="20" fill="white" stroke="#232323" />
-        <circle cx="200" cy="0" r="20" fill="white" stroke="#232323" />
-        <circle cx="0" cy="400" r="20" fill="white" stroke="#232323" />
-        <circle cx="200" cy="400" r="20" fill="white" stroke="#232323" />
+        {/* <circle cx="0" cy="0" r="20" fill="white" stroke="#333333" />
+        <circle cx="200" cy="0" r="20" fill="white" stroke="#333333" />
+        <circle cx="0" cy="400" r="20" fill="white" stroke="#333333" />
+        <circle cx="200" cy="400" r="20" fill="white" stroke="#333333" /> */}
         {/* 좌우 찢어진 부분 */}
-        <circle
+        {/* <circle
           cx="0"
           cy="150"
           r="10"
           fill="white"
-          stroke="#232323"
+          stroke="#333333"
           strokeWidth="1"
         />
         <circle
@@ -187,9 +321,9 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
           cy="150"
           r="10"
           fill="white"
-          stroke="#232323"
+          stroke="#333333"
           strokeWidth="1"
-        />
+        /> */}
         {/* 라운드 점선 */}
         <g id="dashed-line">
           <rect
@@ -200,7 +334,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
           <rect
@@ -211,7 +345,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
           <rect
@@ -222,7 +356,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
           <rect
@@ -233,7 +367,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
           <rect
@@ -244,7 +378,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
           <rect
@@ -255,7 +389,7 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
           <rect
@@ -266,12 +400,38 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
             rx="2"
             ry="2"
             fill="white"
-            stroke="#232323"
+            stroke="#333333"
             strokeWidth="1"
           />
         </g>
-        {stamp && (
-          <g transform={`translate(100, 275) rotate(${stamp.rotation || 0})`}>
+        {/* 스티커들 - 아래 영역에만 렌더링 */}
+        {stickers.map((sticker) => (
+          <image
+            key={sticker.id}
+            x={Math.max(10, Math.min(sticker.x, 200 - sticker.width - 10))} // 티켓 프레임 내로 제한
+            y={Math.max(160, Math.min(sticker.y, 400 - sticker.height - 10))} // 아래 영역으로 제한
+            width={sticker.width}
+            height={sticker.height}
+            href={sticker.src}
+            style={{ pointerEvents: "none" }}
+          />
+        ))}
+        {/* 스탬프들 - 아래 영역에만 렌더링 */}
+        {stamps.map((stamp) => {
+          const centerX = Math.max(
+            10 + stamp.width / 2,
+            Math.min(stamp.x, 200 - stamp.width / 2 - 10)
+          );
+          const centerY = Math.max(
+            160 + stamp.height / 2,
+            Math.min(stamp.y, 400 - stamp.height / 2 - 10)
+          );
+          const rotation = stamp.rotation || 0;
+          return (
+            <g
+              key={stamp.id}
+              transform={`translate(${centerX}, ${centerY}) rotate(${rotation})`}
+            >
             <image
               x={-stamp.width / 2}
               y={-stamp.height / 2}
@@ -281,7 +441,22 @@ const ProfileTicket: React.FC<ProfileTicketProps> = ({
               style={{ pointerEvents: "none" }}
             />
           </g>
-        )}
+          );
+        })}
+        {/* 텍스트들 - 아래 영역에만 렌더링 */}
+        {texts.map((textItem) => (
+          <text
+            key={textItem.id}
+            x={Math.max(10, Math.min(textItem.x, 190))} // 티켓 프레임 내로 제한
+            y={Math.max(170, Math.min(textItem.y, 390))} // 아래 영역으로 제한
+            fill={actualTextColor}
+            fontSize={textItem.fontSize || 12}
+            fontWeight={textItem.fontWeight || "normal"}
+            style={{ pointerEvents: "none" }}
+          >
+            {textItem.text}
+          </text>
+        ))}
       </svg>
     </div>
   );

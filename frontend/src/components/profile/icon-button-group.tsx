@@ -71,11 +71,11 @@ export default function IconButtonGroup({
   };
 
   return (
-    <div className="flex gap-2 py-2 relative z-10">
+    <div className="flex gap-2 relative z-10">
       {!hasHydrated ? null : (
         <>
           {/* 티켓 수정 버튼 - 자신의 프로필에서만 표시 */}
-          {/* {isOwnProfile && (
+          {isOwnProfile && (
             <IconButton
               icon={<TicketIcon />}
               dimensions={{ width: 24, height: 24 }}
@@ -83,7 +83,7 @@ export default function IconButtonGroup({
                 setShowNotUpdateOverlay(true);
               }}
             />
-          )} */}
+          )}
 
           {/* 프로필 수정 버튼 - 자신의 프로필에서만 표시 */}
           {isOwnProfile && (

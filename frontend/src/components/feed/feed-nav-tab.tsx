@@ -10,7 +10,6 @@ import { devError, devLog } from "@/utils/logger";
 import { useProgramStore, UserSubscription } from "@/stores/programStore";
 import LoginOverlay from "../atoms/login-overlay";
 import Loading from "@/app/loading";
-import MobileNotAllowedOverlay from "../organisms/mobile-not-allowed-overlay";
 
 const ChannelListWrapper = styled.div`
   display: flex;
@@ -55,8 +54,8 @@ const ChannelListWrapper = styled.div`
     flex-direction: row;
     min-width: auto;
     width: 100%;
-    height: auto;
-    max-height: 80px;
+    height: 100px;
+    min-height: 100px;
     overflow-x: auto;
     overflow-y: hidden;
     padding: 0.5rem;
@@ -260,13 +259,13 @@ const FeedNavTab: React.FC<{
         <Suspense fallback={<div>...</div>}>
           <ChannelListWrapper className="border-r border-gray-100">
             <div
-              className={`flex-1 overflow-y-auto flex ${
+              className={`flex-1 flex ${
                 isMobile ? "flex-row" : "flex-col"
               } justify-end`}
             >
               <ChannelList
                 subscribes={currentSubscriptions}
-                direction={isMobile ? "horizontal" : "vertical"}
+                direction={isMobile ? "horizontal-feed" : "vertical"}
                 selectedProgramId={selectedProgramId || undefined}
                 onProgramSelect={handleProgramSelect}
               />
@@ -297,9 +296,12 @@ const FeedNavTab: React.FC<{
         {/* Main Content Area */}
         <Suspense fallback={<Loading />}>
           <div
-            className={`flex ${
-              isMobile ? "flex-1" : "flex-8"
-            } p-1 rounded-lg relative`}
+            className={`flex flex-1 p-1 rounded-lg relative`}
+            style={
+              isMobile
+                ? { overflowY: "auto", maxHeight: "calc(100vh - 100px)" }
+                : {}
+            }
           >
             <FeedContent
               programId={selectedProgramId || 0}
@@ -318,7 +320,6 @@ const FeedNavTab: React.FC<{
       {!isLoggedIn && (
         <LoginOverlay message="로그인하여 구독한 프로그램의 모먼트를 확인하세요." />
       )}
-      {isMobile && <MobileNotAllowedOverlay />}
     </div>
   );
 };

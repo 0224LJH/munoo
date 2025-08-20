@@ -124,7 +124,14 @@ export const useMomentStore = create<MomentStore>((set, get) => ({
           }, 100); // 약간의 지연을 두어 연속 요청 방지
         } */
       } else {
-        throw new Error(response.error || "모먼트를 불러오는데 실패했습니다.");
+        // throw new Error(response.error || "모먼트를 불러오는데 실패했습니다.");
+        set((state) => ({
+          errorStates: {
+            ...state.errorStates,
+            [programId]: "데이터 불러오기 실패",
+          },
+          loadingStates: { ...state.loadingStates, [programId]: false },
+        }));
       }
     } catch (error) {
       devError("모먼트 조회 실패:", error);

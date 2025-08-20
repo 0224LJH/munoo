@@ -6,6 +6,7 @@ import Script from "next/script";
 import { devLog, devError } from "@/utils/logger";
 import { Metadata, Viewport } from "next";
 import ModalRouteGuard from "./modal-route-guard";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "MUNOO",
@@ -31,7 +32,9 @@ export default function RootLayout({
         <Toast />
         <main>{children}</main>
         {modal}
-        <ModalRouteGuard />
+        <Suspense>
+          <ModalRouteGuard />
+        </Suspense>
       </body>
     </html>
   );
